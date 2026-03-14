@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1f7a3d" />
+  <title>Tennis Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Tennis Tracker</h1>
+      <p class="subtitle">Partite a tempo · Tennis Club Genova</p>
+    </div>
+    <button id="exportBtn" class="secondary">Esporta JSON</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="dashboard">Home</button>
+    <button class="tab" data-tab="new-match">Nuova partita</button>
+    <button class="tab" data-tab="matches">Storico</button>
+    <button class="tab" data-tab="players">Giocatori</button>
+    <button class="tab" data-tab="settings">Impostazioni</button>
+  </nav>
+
+  <main>
+    <section id="dashboard" class="tab-panel active">
+      <div class="cards" id="dashboardCards"></div>
+      <div class="panel">
+        <h2>Ultime 5 partite</h2>
+        <div id="recentMatches"></div>
+      </div>
+    </section>
+
+    <section id="new-match" class="tab-panel">
+      <div class="panel">
+        <h2>Registra partita</h2>
+        <form id="matchForm">
+          <div class="grid two">
+            <label>Data
+              <input type="date" id="matchDate" required />
+            </label>
+            <label>Ora
+              <input type="time" id="matchTime" value="18:00" />
+            </label>
+          </div>
+
+          <div class="grid two">
+            <label>Tipo
+              <select id="matchType">
+                <option value="singolo">Singolo</option>
+                <option value="doppio">Doppio</option>
+              </select>
+            </label>
+            <label>Durata (minuti)
+              <select id="duration">
+                <option>60</option>
+                <option selected>90</option>
+                <option>120</option>
+                <option>150</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid two">
+            <label>Campo
+              <select id="court"></select>
+            </label>
+            <label>Superficie
+              <input type="text" id="surface" readonly />
+            </label>
+          </div>
+
+          <label>Circolo
+            <input type="text" id="club" value="Tennis Club Genova" />
+          </label>
+
+          <div class="grid two">
+            <label>Contesto
+              <select id="context">
+                <option value="amichevole" selected>Amichevole competitiva</option>
+                <option value="torneo">Torneo</option>
+                <option value="allenamento">Allenamento</option>
+              </select>
+            </label>
+            <label>Stato finale
+              <select id="completion">
+                <option value="tempo" selected>Tempo scaduto</option>
+                <option value="completata">Completata</option>
+                <option value="interrotta">Interrotta</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid two">
+            <label>Competitività percepita
+              <select id="intensity">
+                <option value="1">Bassa</option>
+                <option value="2">Media</option>
+                <option value="3" selected>Alta</option>
+              </select>
+            </label>
+            <label>Esito per te
+              <select id="result">
+                <option value="win">Vinta</option>
+                <option value="loss">Persa</option>
+                <option value="draw">Pari / non conclusa</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="playerFields"></div>
+
+          <label>Punteggio
+            <input type="text" id="score" placeholder="Es. 5/4 oppure 6/1 2/3" required />
+          </label>
+
+          <label>Note
+            <textarea id="notes" rows="3" placeholder="Facoltative"></textarea>
+          </label>
+
+          <button type="submit">Salva partita</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="matches" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Storico partite</h2>
+          <div class="grid two compact">
+            <label>Filtro tipo
+              <select id="filterType">
+                <option value="all">Tutti</option>
+                <option value="singolo">Singolo</option>
+                <option value="doppio">Doppio</option>
+              </select>
+            </label>
+            <label>Filtro giocatore
+              <select id="filterPlayer"><option value="all">Tutti</option></select>
+            </label>
+          </div>
+        </div>
+        <div id="matchesList"></div>
+      </div>
+    </section>
+
+    <section id="players" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Giocatori</h2>
+          <form id="playerForm" class="inline-form">
+            <input type="text" id="newPlayerName" placeholder="Nuovo giocatore" required />
+            <button type="submit">Aggiungi</button>
+          </form>
+        </div>
+        <div id="playersList"></div>
+      </div>
+    </section>
+
+    <section id="settings" class="tab-panel">
+      <div class="panel">
+        <h2>Impostazioni e dati</h2>
+        <p>I dati sono salvati sul dispositivo tramite localStorage. Puoi esportare un backup JSON o importarne uno.</p>
+        <div class="actions-row">
+          <button id="importBtn" class="secondary">Importa JSON</button>
+          <input type="file" id="importFile" accept="application/json" hidden />
+          <button id="seedBtn" class="secondary">Carica demo</button>
+          <button id="resetBtn" class="danger">Reset completo</button>
+        </div>
+        <div class="panel mini">
+          <h3>Rating usato</h3>
+          <p>Ogni giocatore ha un rating separato per singolo e doppio. L'aggiornamento considera esito, differenza game, intensità e se la partita è completa o si è fermata per tempo.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="matchCardTemplate">
+    <article class="match-card">
+      <div class="match-top">
+        <strong class="match-title"></strong>
+        <span class="badge"></span>
+      </div>
+      <div class="meta"></div>
+      <div class="scoreline"></div>
+      <div class="participants"></div>
+      <button class="danger small delete-match">Elimina</button>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
